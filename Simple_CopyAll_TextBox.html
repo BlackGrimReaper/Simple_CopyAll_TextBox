@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Copy Everything Textbox</title>
+  <style>
+    :root {
+      --bg: #0f172a;      /* slate-900 */
+      --muted: #1e293b;   /* slate-800 */
+      --text: #e2e8f0;    /* slate-200 */
+      --accent: #38bdf8;  /* sky-400 */
+      --accent-2: #22d3ee;/* cyan-400 */
+      --danger: #f87171;  /* red-400 */
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, var(--bg), #0b1024 60%);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .app {
+      width: min(1100px, 100%);
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(34, 211, 238, 0.12));
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    header h1 { font-size: 16px; margin: 0; letter-spacing: .2px; font-weight: 600; }
+    header .hint { opacity: .8; font-size: 12px; }
+
+    .editor-wrap { padding: 16px; }
+    textarea {
+      width: 100%;
+      min-height: 48vh;
+      height: 62vh;
+      resize: vertical;
+      padding: 14px 14px 18px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #0b1224;
+      color: var(--text);
+      font: 500 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      caret-color: var(--accent);
+      outline: none;
+      transition: box-shadow .2s ease, border-color .2s ease;
+      tab-size: 2;
+    }
+    textarea:focus {
+      border-color: rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .left, .right { display: flex; gap: 10px; align-items: center; }
+
+    button {
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: linear-gradient(180deg, #111827, #0b1224);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      letter-spacing: .2px;
+      cursor: pointer;
+      transition: transform .06s ease, box-shadow .15s ease, border-color .15s ease;
+      user-select: none;
+    }
+    button:hover { border-color: rgba(56,189,248, .6); box-shadow: 0 6px 20px rgba(56,189,248,.12) inset; }
+    button:active { transform: translateY(1px); }
+
+    .copy { background: linear-gradient(180deg, rgba(56, 189, 248, .22), rgba(34, 211, 238, .18)); }
+
+    .status { min-height: 24px; font-size: 13px; opacity: .95; }
+    .status.ok { color: #86efac; }     /* green-300 */
+    .status.err { color: var(--danger); }
+    .count { opacity: .75; font-size: 12px; }
+
+    footer { padding: 10px 16px 16px; opacity: .7; font-size: 12px; }
+    kbd { font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; background: #0b1224; border: 1px solid rgba(148,163,184,.35); border-bottom-width: 2px; border-radius: 6px; padding: 3px 6px; }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Copy Everything Textbox">
+    <header>
+      <h1>Copy Everything Textbox</h1>
+      <div class="hint">Tip: Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (or <kbd>Cmd</kbd>+<kbd>Enter</kbd>) to copy.</div>
+    </header>
+
+    <div class="editor-wrap">
+      <label for="input" class="visually-hidden">Your text</label>
+      <textarea id="input" placeholder="Type or paste anything here — notes, code, or long-form writing…" spellcheck="false"></textarea>
+
+      <div class="controls">
+        <div class="left">
+          <button id="copyBtn" class="copy" aria-label="Copy all text">Copy All</button>
+          <button id="selectBtn" aria-label="Select all text">Select All</button>
+          <button id="clearBtn" aria-label="Clear the text area">Clear</button>
+        </div>
+        <div class="right">
+          <span id="count" class="count" aria-live="polite">0 chars, 0 lines</span>
+        </div>
+      </div>
+      <div id="status" class="status" aria-live="polite"></div>
+    </div>
+
+    <footer>
+      Works offline. Uses the Clipboard API with a safe fallback. No data leaves your browser.
+    </footer>
+  </div>
+
+  <script>
+    const ta = document.getElementById('input');
+    const copyBtn = document.getElementById('copyBtn');
+    const selectBtn = document.getElementById('selectBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const statusEl = document.getElementById('status');
+    const countEl = document.getElementById('count');
+
+    function updateCount(){
+      const text = ta.value;
+      const chars = text.length;
+      const lines = text === '' ? 0 : text.split(/\n/).length;
+      countEl.textContent = `${chars} chars, ${lines} line${lines === 1 ? '' : 's'}`;
+    }
+
+    function setStatus(msg, ok = true){
+      statusEl.textContent = msg;
+      statusEl.className = `status ${ok ? 'ok' : 'err'}`;
+    }
+
+    async function copyAll(){
+      const text = ta.value;
+      if (!text) {
+        setStatus('Nothing to copy.', false);
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus('Copied to clipboard! ✅', true);
+      } catch (err) {
+        // Fallback for older/blocked Clipboard API
+        try {
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          if (ok) {
+            setStatus('Copied to clipboard! ✅', true);
+          } else {
+            setStatus('Copy blocked. Text selected — press Ctrl/Cmd+C.', false);
+          }
+        } catch (e) {
+          setStatus('Could not access clipboard. Text selected — press Ctrl/Cmd+C.', false);
+        }
+      }
+    }
+
+    copyBtn.addEventListener('click', copyAll);
+    selectBtn.addEventListener('click', () => { ta.focus(); ta.select(); setStatus('All text selected.'); });
+    clearBtn.addEventListener('click', () => { ta.value = ''; updateCount(); setStatus('Cleared.'); ta.focus(); });
+
+    ta.addEventListener('input', updateCount);
+
+    // Keyboard shortcut: Ctrl/Cmd+Enter = copy
+    document.addEventListener('keydown', (e) => {
+      const meta = navigator.platform.toLowerCase().includes('mac') ? e.metaKey : e.ctrlKey;
+      if (meta && e.key === 'Enter') {
+        e.preventDefault();
+        copyAll();
+      }
+    });
+
+    // Persist content for the session using localStorage
+    const KEY = 'copy-box-cache-v1';
+    ta.value = localStorage.getItem(KEY) || '';
+    updateCount();
+    ta.addEventListener('input', () => localStorage.setItem(KEY, ta.value));
+  </script>
+</body>
+</html>
