@@ -5,130 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Copy Everything Textbox</title>
   <style>
-    :root {
-      --bg: #0f172a;      /* slate-900 */
-      --muted: #1e293b;   /* slate-800 */
-      --text: #e2e8f0;    /* slate-200 */
-      --accent: #38bdf8;  /* sky-400 */
-      --accent-2: #22d3ee;/* cyan-400 */
-      --danger: #f87171;  /* red-400 */
-    }
-    * { box-sizing: border-box; }
-    html, body { height: 100%; }
-    body {
-      margin: 0;
-      background: linear-gradient(180deg, var(--bg), #0b1024 60%);
-      color: var(--text);
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
-      display: grid;
-      place-items: center;
-      padding: 24px;
-    }
-    .app {
-      width: min(1100px, 100%);
-      background: rgba(30, 41, 59, 0.6);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-      overflow: hidden;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 18px;
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(34, 211, 238, 0.12));
-      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
-    }
-    header h1 { font-size: 16px; margin: 0; letter-spacing: .2px; font-weight: 600; }
-    header .hint { opacity: .8; font-size: 12px; }
-
-    .editor-wrap { padding: 16px; }
-    textarea {
-      width: 100%;
-      min-height: 48vh;
-      height: 62vh;
-      resize: vertical;
-      padding: 14px 14px 18px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: #0b1224;
-      color: var(--text);
-      font: 500 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      caret-color: var(--accent);
-      outline: none;
-      transition: box-shadow .2s ease, border-color .2s ease;
-      tab-size: 2;
-    }
-    textarea:focus {
-      border-color: rgba(56, 189, 248, 0.6);
-      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .left, .right { display: flex; gap: 10px; align-items: center; }
-
-    button {
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: linear-gradient(180deg, #111827, #0b1224);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-weight: 600;
-      letter-spacing: .2px;
-      cursor: pointer;
-      transition: transform .06s ease, box-shadow .15s ease, border-color .15s ease;
-      user-select: none;
-    }
-    button:hover { border-color: rgba(56,189,248, .6); box-shadow: 0 6px 20px rgba(56,189,248,.12) inset; }
-    button:active { transform: translateY(1px); }
-
-    .copy { background: linear-gradient(180deg, rgba(56, 189, 248, .22), rgba(34, 211, 238, .18)); }
-
-    .status { min-height: 24px; font-size: 13px; opacity: .95; }
-    .status.ok { color: #86efac; }     /* green-300 */
-    .status.err { color: var(--danger); }
-    .count { opacity: .75; font-size: 12px; }
-
-    footer { padding: 10px 16px 16px; opacity: .7; font-size: 12px; }
-    kbd { font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; background: #0b1224; border: 1px solid rgba(148,163,184,.35); border-bottom-width: 2px; border-radius: 6px; padding: 3px 6px; }
+    body { background:#0f172a; color:#e2e8f0; font-family:sans-serif; margin:0; display:flex; justify-content:center; padding:20px; }
+    .app { max-width:900px; width:100%; background:#1e293b; border-radius:12px; padding:20px; }
+    textarea { width:100%; height:250px; border-radius:8px; border:1px solid #475569; padding:12px; background:#0b1224; color:#e2e8f0; resize:vertical; }
+    button { margin-right:8px; padding:8px 12px; border-radius:8px; border:1px solid #475569; background:#111827; color:#e2e8f0; cursor:pointer; }
+    button:hover { border-color:#38bdf8; }
+    .controls, .options { margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; }
+    .status { margin-top:8px; font-size:13px; }
+    .ok { color:#86efac; }
+    .err { color:#f87171; }
+    .history { margin-top:16px; padding:12px; background:#0b1224; border:1px solid #334155; border-radius:8px; }
+    .history h3 { margin:0 0 8px; font-size:14px; }
+    .hidden { display:none; }
+    .history-entry { background:#1e293b; padding:6px; border-radius:6px; margin-bottom:6px; font-size:13px; white-space:pre-wrap; }
   </style>
 </head>
 <body>
-  <div class="app" role="application" aria-label="Copy Everything Textbox">
-    <header>
-      <h1>Copy Everything Textbox</h1>
-      <div class="hint">Tip: Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (or <kbd>Cmd</kbd>+<kbd>Enter</kbd>) to copy.</div>
-    </header>
-
-    <div class="editor-wrap">
-      <label for="input" class="visually-hidden">Your text</label>
-      <textarea id="input" placeholder="Type or paste anything here — notes, code, or long-form writing…" spellcheck="false"></textarea>
-
-      <div class="controls">
-        <div class="left">
-          <button id="copyBtn" class="copy" aria-label="Copy all text">Copy All</button>
-          <button id="selectBtn" aria-label="Select all text">Select All</button>
-          <button id="clearBtn" aria-label="Clear the text area">Clear</button>
-        </div>
-        <div class="right">
-          <span id="count" class="count" aria-live="polite">0 chars, 0 lines</span>
-        </div>
-      </div>
-      <div id="status" class="status" aria-live="polite"></div>
+  <div class="app">
+    <h2>Copy Everything Textbox</h2>
+    <textarea id="input" placeholder="Type or paste anything here…"></textarea>
+    <div class="controls">
+      <button id="copyBtn">Copy All</button>
+      <button id="selectBtn">Select All</button>
+      <button id="clearBtn">Clear</button>
     </div>
+    <div class="options">
+      <label>Copy History Limit: <input type="number" id="copyLimit" value="5" min="1" style="width:50px"></label>
+      <label>Clear History Limit: <input type="number" id="clearLimit" value="5" min="1" style="width:50px"></label>
+    </div>
+    <div class="options">
+      <label><input type="checkbox" id="toggleCopyHist" checked> Show Copy History</label>
+      <label><input type="checkbox" id="toggleClearHist" checked> Show Clear History</label>
+    </div>
+    <div id="status" class="status"></div>
 
-    <footer>
-      Works offline. Uses the Clipboard API with a safe fallback. No data leaves your browser.
-    </footer>
+    <div id="copyHistoryBox" class="history">
+      <h3>Copy History <button id="downloadCopyHist">Download</button></h3>
+      <div id="copyHistory"></div>
+    </div>
+    <div id="clearHistoryBox" class="history">
+      <h3>Clear History <button id="downloadClearHist">Download</button></h3>
+      <div id="clearHistory"></div>
+    </div>
   </div>
 
   <script>
@@ -137,66 +55,99 @@
     const selectBtn = document.getElementById('selectBtn');
     const clearBtn = document.getElementById('clearBtn');
     const statusEl = document.getElementById('status');
-    const countEl = document.getElementById('count');
 
-    function updateCount(){
-      const text = ta.value;
-      const chars = text.length;
-      const lines = text === '' ? 0 : text.split(/\n/).length;
-      countEl.textContent = `${chars} chars, ${lines} line${lines === 1 ? '' : 's'}`;
+    const copyHistBox = document.getElementById('copyHistory');
+    const clearHistBox = document.getElementById('clearHistory');
+    const copyLimitEl = document.getElementById('copyLimit');
+    const clearLimitEl = document.getElementById('clearLimit');
+
+    const toggleCopyHist = document.getElementById('toggleCopyHist');
+    const toggleClearHist = document.getElementById('toggleClearHist');
+    const copyHistoryContainer = document.getElementById('copyHistoryBox');
+    const clearHistoryContainer = document.getElementById('clearHistoryBox');
+
+    const downloadCopyBtn = document.getElementById('downloadCopyHist');
+    const downloadClearBtn = document.getElementById('downloadClearHist');
+
+    const KEY = 'copy-box-cache-v1';
+    const COPY_KEY = 'copy-history';
+    const CLEAR_KEY = 'clear-history';
+
+    ta.value = localStorage.getItem(KEY) || '';
+
+    function setStatus(msg, ok=true) {
+      statusEl.textContent = msg;
+      statusEl.className = ok ? 'status ok' : 'status err';
     }
 
-    function setStatus(msg, ok = true){
-      statusEl.textContent = msg;
-      statusEl.className = `status ${ok ? 'ok' : 'err'}`;
+    function renderHistory(type){
+      const data = JSON.parse(localStorage.getItem(type) || '[]');
+      const box = type === COPY_KEY ? copyHistBox : clearHistBox;
+      box.innerHTML = '';
+      data.forEach(entry => {
+        const div = document.createElement('div');
+        div.className = 'history-entry';
+        div.textContent = entry;
+        box.appendChild(div);
+      });
     }
 
     async function copyAll(){
       const text = ta.value;
-      if (!text) {
-        setStatus('Nothing to copy.', false);
-        return;
-      }
+      if (!text){ setStatus('Nothing to copy.', false); return; }
       try {
         await navigator.clipboard.writeText(text);
         setStatus('Copied to clipboard! ✅', true);
-      } catch (err) {
-        // Fallback for older/blocked Clipboard API
-        try {
-          ta.focus();
-          ta.select();
-          const ok = document.execCommand('copy');
-          if (ok) {
-            setStatus('Copied to clipboard! ✅', true);
-          } else {
-            setStatus('Copy blocked. Text selected — press Ctrl/Cmd+C.', false);
-          }
-        } catch (e) {
-          setStatus('Could not access clipboard. Text selected — press Ctrl/Cmd+C.', false);
-        }
+      } catch {
+        ta.focus(); ta.select(); document.execCommand('copy');
+        setStatus('Copied (fallback).', true);
       }
+      saveHistory(COPY_KEY, text, parseInt(copyLimitEl.value));
+      renderHistory(COPY_KEY);
+    }
+
+    function saveHistory(type, text, limit){
+      let arr = JSON.parse(localStorage.getItem(type) || '[]');
+      arr.unshift(text);
+      if (arr.length > limit) arr = arr.slice(0, limit);
+      localStorage.setItem(type, JSON.stringify(arr));
     }
 
     copyBtn.addEventListener('click', copyAll);
     selectBtn.addEventListener('click', () => { ta.focus(); ta.select(); setStatus('All text selected.'); });
-    clearBtn.addEventListener('click', () => { ta.value = ''; updateCount(); setStatus('Cleared.'); ta.focus(); });
-
-    ta.addEventListener('input', updateCount);
-
-    // Keyboard shortcut: Ctrl/Cmd+Enter = copy
-    document.addEventListener('keydown', (e) => {
-      const meta = navigator.platform.toLowerCase().includes('mac') ? e.metaKey : e.ctrlKey;
-      if (meta && e.key === 'Enter') {
-        e.preventDefault();
-        copyAll();
+    clearBtn.addEventListener('click', () => {
+      if (ta.value){
+        saveHistory(CLEAR_KEY, ta.value, parseInt(clearLimitEl.value));
+        renderHistory(CLEAR_KEY);
       }
+      ta.value = '';
+      localStorage.setItem(KEY, ''); // clear stored text too
+      setStatus('Cleared.');
     });
 
-    // Persist content for the session using localStorage
-    const KEY = 'copy-box-cache-v1';
-    ta.value = localStorage.getItem(KEY) || '';
-    updateCount();
     ta.addEventListener('input', () => localStorage.setItem(KEY, ta.value));
+
+    toggleCopyHist.addEventListener('change', ()=>{
+      copyHistoryContainer.classList.toggle('hidden', !toggleCopyHist.checked);
+    });
+    toggleClearHist.addEventListener('change', ()=>{
+      clearHistoryContainer.classList.toggle('hidden', !toggleClearHist.checked);
+    });
+
+    function downloadHistory(type, filename){
+      const data = JSON.parse(localStorage.getItem(type) || '[]');
+      const blob = new Blob([data.join("\n---\n")], {type:'text/plain'});
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+    }
+
+    downloadCopyBtn.addEventListener('click', ()=> downloadHistory(COPY_KEY, 'copy-history.txt'));
+    downloadClearBtn.addEventListener('click', ()=> downloadHistory(CLEAR_KEY, 'clear-history.txt'));
+
+    renderHistory(COPY_KEY);
+    renderHistory(CLEAR_KEY);
   </script>
 </body>
 </html>
