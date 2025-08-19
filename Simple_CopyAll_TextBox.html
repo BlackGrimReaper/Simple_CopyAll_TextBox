@@ -6,8 +6,8 @@
   <title>Copy Everything Textbox</title>
   <style>
     body { background:#0f172a; color:#e2e8f0; font-family:sans-serif; margin:0; display:flex; justify-content:center; padding:20px; }
-    .app { max-width:900px; width:100%; background:#1e293b; border-radius:12px; padding:20px; }
-    textarea { width:100%; height:250px; border-radius:8px; border:1px solid #475569; padding:12px; background:#0b1224; color:#e2e8f0; resize:vertical; }
+    .app { max-width:900px; width:100%; background:#1e293b; border-radius:12px; padding:20px; box-sizing:border-box; }
+    textarea { width:100%; height:250px; border-radius:8px; border:1px solid #475569; padding:12px; background:#0b1224; color:#e2e8f0; resize:vertical; box-sizing:border-box; }
     button { margin-right:8px; padding:8px 12px; border-radius:8px; border:1px solid #475569; background:#111827; color:#e2e8f0; cursor:pointer; }
     button:hover { border-color:#38bdf8; }
     .controls, .options { margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; }
@@ -18,6 +18,8 @@
     .history h3 { margin:0 0 8px; font-size:14px; }
     .hidden { display:none; }
     .history-entry { background:#1e293b; padding:6px; border-radius:6px; margin-bottom:6px; font-size:13px; white-space:pre-wrap; }
+    input[type="number"] { background:#0b1224; color:#e2e8f0; border:1px solid #475569; border-radius:4px; padding:2px; }
+    label { display:flex; align-items:center; gap:6px; }
   </style>
 </head>
 <body>
@@ -30,8 +32,8 @@
       <button id="clearBtn">Clear</button>
     </div>
     <div class="options">
-      <label>Copy History Limit: <input type="number" id="copyLimit" value="5" min="1" style="width:50px"></label>
-      <label>Clear History Limit: <input type="number" id="clearLimit" value="5" min="1" style="width:50px"></label>
+      <label>Copy History Limit: <input type="number" id="copyLimit" min="1" style="width:60px"></label>
+      <label>Clear History Limit: <input type="number" id="clearLimit" min="1" style="width:60px"></label>
     </div>
     <div class="options">
       <label><input type="checkbox" id="toggleCopyHist" checked> Show Copy History</label>
@@ -72,8 +74,13 @@
     const KEY = 'copy-box-cache-v1';
     const COPY_KEY = 'copy-history';
     const CLEAR_KEY = 'clear-history';
+    const COPY_LIMIT_KEY = 'copy-limit';
+    const CLEAR_LIMIT_KEY = 'clear-limit';
 
+    // Load saved values
     ta.value = localStorage.getItem(KEY) || '';
+    copyLimitEl.value = localStorage.getItem(COPY_LIMIT_KEY) || 5;
+    clearLimitEl.value = localStorage.getItem(CLEAR_LIMIT_KEY) || 5;
 
     function setStatus(msg, ok=true) {
       statusEl.textContent = msg;
@@ -126,6 +133,9 @@
     });
 
     ta.addEventListener('input', () => localStorage.setItem(KEY, ta.value));
+
+    copyLimitEl.addEventListener('input', () => localStorage.setItem(COPY_LIMIT_KEY, copyLimitEl.value));
+    clearLimitEl.addEventListener('input', () => localStorage.setItem(CLEAR_LIMIT_KEY, clearLimitEl.value));
 
     toggleCopyHist.addEventListener('change', ()=>{
       copyHistoryContainer.classList.toggle('hidden', !toggleCopyHist.checked);
